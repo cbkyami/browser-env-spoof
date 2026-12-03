@@ -1,0 +1,394 @@
+body {
+  background: #fbfcfd;
+  padding: 0 0 40px;
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 24px 0;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.title-wrap img {
+  border-radius: 6px;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.master {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.panel h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.desc {
+  font-size: 12px;
+  color: var(--text-2);
+  margin: 0 0 12px;
+  line-height: 1.65;
+}
+
+.desc.small {
+  font-size: 11px;
+  color: var(--text-3);
+  margin: 8px 0 0;
+}
+
+code {
+  font-family: "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.grid-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grid-row select {
+  max-width: 380px;
+}
+
+/* 规则表 */
+.rule-table {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.rule-head,
+.rule-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1.4fr 64px 40px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.rule-head {
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.rule-row + .rule-row {
+  border-top: 1px solid #f0f2f5;
+}
+
+.rule-row .center,
+.rule-head .center {
+  display: flex;
+  justify-content: center;
+}
+
+.rule-row input.input,
+.rule-row select.input {
+  height: 28px;
+  font-size: 12px;
+}
+
+.rule-row.is-off input.input,
+.rule-row.is-off select.input {
+  opacity: 0.55;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: #fceceb;
+  color: var(--danger);
+}
+
+.add-rule {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.add-rule .input {
+  flex: 1 1 auto;
+}
+
+.add-rule select {
+  flex: 0 0 220px;
+}
+
+/* 排除标签 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.chip button {
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  font-size: 14px;
+  border-radius: 50%;
+}
+
+.chip button:hover {
+  color: var(--danger);
+}
+
+.empty-tip {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* 测试输出 */
+.test-out {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.9;
+  min-height: 0;
+}
+
+.test-out .line {
+  display: flex;
+  gap: 10px;
+}
+
+.test-out .k {
+  color: var(--text-3);
+  flex: 0 0 84px;
+}
+
+.test-out .v {
+  color: var(--text);
+  word-break: break-all;
+}
+
+.err {
+  font-size: 12px;
+  color: var(--danger);
+  margin: 8px 0 0;
+  min-height: 16px;
+}
+
+.err:empty {
+  display: none;
+}
+
+.io-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.io-area {
+  width: 100%;
+  height: 120px;
+  padding: 10px;
+  font-family: "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.page-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 8px 4px 0;
+}
+
+/* 语言 / 字体面板 */
+.panel-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 12px;
+}
+
+.row-title {
+  font-size: 13px;
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.preset-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.preset-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.check-line input {
+  margin: 0;
+  flex: none;
+}
+
+.font-chips {
+  max-height: 138px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* WebRTC 单选列表 */
+.radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.radio-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.radio-line:hover {
+  background: var(--surface);
+}
+
+.radio-line:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: #cfe0fb;
+}
+
+.radio-line input {
+  margin: 3px 0 0;
+  flex: none;
+}
+
+.radio-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.radio-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.radio-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.radio-desc code {
+  font-size: 11px;
+}

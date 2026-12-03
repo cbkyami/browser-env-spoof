@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>时区覆盖 — 设置</title>
+  <link rel="stylesheet" href="../shared/ui.css" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <div class="title-wrap">
+        <img src="../icons/icon48.png" alt="" width="28" height="28" />
+        <div>
+          <h1>时区覆盖</h1>
+          <p class="sub">仅作用于浏览器，不修改操作系统时间</p>
+        </div>
+      </div>
+      <label class="master">
+        <span id="masterLabel">已启用</span>
+        <span class="switch">
+          <input type="checkbox" id="master" />
+          <span class="track"></span>
+        </span>
+      </label>
+    </header>
+
+    <section class="panel">
+      <h2>全局时区</h2>
+      <p class="desc">未匹配到网站规则、且不在排除列表中的页面，统一使用该时区。</p>
+      <div class="grid-row">
+        <select class="input" id="globalTz"></select>
+        <span class="badge" id="globalBadge">--</span>
+      </div>
+      <p class="desc small" id="sysTzLine"></p>
+    </section>
+
+    <section class="panel">
+      <h2>网站规则</h2>
+      <p class="desc">
+        匹配越精确优先级越高（完整域名 &gt; 上级域名 &gt; 通配符）。支持
+        <code>example.com</code>、<code>*.example.com</code>、<code>example.com/path</code> 以及完整 URL。
+      </p>
+
+      <div class="rule-table" id="ruleTable">
+        <div class="rule-head">
+          <span>网站</span>
+          <span>时区</span>
+          <span class="center">启用</span>
+          <span></span>
+        </div>
+        <div id="ruleRows"></div>
+      </div>
+
+      <div class="add-rule">
+        <input class="input" id="newPattern" placeholder="例如 github.com 或 *.example.com" />
+        <select class="input" id="newTz"></select>
+        <button class="btn primary" id="addRule">添加规则</button>
+      </div>
+      <p class="err" id="ruleErr"></p>
+    </section>
+
+    <section class="panel">
+      <h2>语言伪装</h2>
+      <p class="desc">
+        改写 <code>navigator.language</code> / <code>navigator.languages</code> 与 <code>Intl</code> 的默认区域，
+        让脚本与日期、数字格式化结果保持一致。
+      </p>
+      <div class="panel-head-row">
+        <span class="row-title">启用语言伪装</span>
+        <label class="switch">
+          <input type="checkbox" id="langEnabled" />
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label class="field-label" for="langList">语言列表（逗号分隔，第一个即 navigator.language）</label>
+        <input class="input mono" id="langList" spellcheck="false" placeholder="en-US, en" />
+      </div>
+      <div class="presets" id="langPresets"></div>
+      <label class="check-line">
+        <input type="checkbox" id="langHeader" />
+        <span>同时改写 <code>Accept-Language</code> 请求头（让服务端语言协商也一致）</span>
+      </label>
+      <p class="err" id="langErr"></p>
+    </section>
+
+    <section class="panel">
+      <h2>中文字体屏蔽</h2>
+      <p class="desc">
+        拦截 <code>canvas</code> / <code>OffscreenCanvas</code> 的 <code>measureText</code> 宽度探测与
+        <code>document.fonts.check</code>，让页面认为这些字体没有安装。
+      </p>
+      <div class="panel-head-row">
+        <span class="row-title">启用字体屏蔽</span>
+        <label class="switch">
+          <input type="checkbox" id="fontEnabled" />
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="chips font-chips" id="fontChips"></div>
+      <div class="add-rule">
+        <input class="input" id="newFont" placeholder="字体族名称，如 Microsoft YaHei / 苹方" />
+        <button class="btn" id="addFont">添加</button>
+        <button class="btn" id="resetFonts">恢复默认列表</button>
+      </div>
+      <p class="err" id="fontErr"></p>
+      <p class="desc small">
+        只影响脚本探测，不改变页面实际排版。基于 DOM 布局（<code>offsetWidth</code> 等）的探测无法拦截，详见 README。
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>WebRTC 防泄露</h2>
+      <p class="desc">
+        WebRTC 可以绕过代理直接与外部建立连接，把真实公网 IP 暴露给网页。实测默认状态下，
+        页面通过 STUN 就能拿到本机公网地址——即使浏览器挂在代理后面。
+      </p>
+      <div class="radio-list" id="rtcList">
+        <label class="radio-line">
+          <input type="radio" name="rtcMode" value="off" />
+          <span class="radio-text">
+            <span class="radio-title">关闭</span>
+            <span class="radio-desc">保持浏览器默认行为，不做任何处理。</span>
+          </span>
+        </label>
+        <label class="radio-line">
+          <input type="radio" name="rtcMode" value="public-only" />
+          <span class="radio-text">
+            <span class="radio-title">仅隐藏本机地址</span>
+            <span class="radio-desc">
+              <code>default_public_interface_only</code>：隐藏 192.168.x.x 等内网地址，
+              但公网出口 IP 仍会通过 STUN 暴露（实测仍能取到 2 条 srflx 候选）。
+            </span>
+          </span>
+        </label>
+        <label class="radio-line">
+          <input type="radio" name="rtcMode" value="no-udp" />
+          <span class="radio-text">
+            <span class="radio-title">阻断非代理 UDP（推荐）</span>
+            <span class="radio-desc">
+              <code>disable_non_proxied_udp</code>：WebRTC 的 UDP 必须经过代理，否则不建立连接。
+              实测 ICE 候选降为 0，彻底消除泄露；未使用代理时会同时关闭 WebRTC 的 UDP 通道。
+            </span>
+          </span>
+        </label>
+        <label class="radio-line">
+          <input type="radio" name="rtcMode" value="block" />
+          <span class="radio-text">
+            <span class="radio-title">完全禁用 WebRTC</span>
+            <span class="radio-desc">
+              在上一项的基础上，页面里移除 <code>RTCPeerConnection</code>，站点无法发起任何 WebRTC 连接。
+              页面级移除遵守排除列表，浏览器策略仍是全局的。
+            </span>
+          </span>
+        </label>
+      </div>
+      <p class="desc small" id="rtcStatus"></p>
+    </section>
+
+    <section class="panel">
+      <h2>排除列表</h2>
+      <p class="desc">列表中的网站完全不受本扩展影响，时区、语言与字体都保持系统真实值（适合网银、OA 等对时间敏感的站点）。</p>
+      <div class="chips" id="excludeChips"></div>
+      <div class="add-rule">
+        <input class="input" id="newExclude" placeholder="例如 bank.com 或 *.corp.example.com" />
+        <button class="btn" id="addExclude">添加到排除列表</button>
+      </div>
+      <p class="err" id="excludeErr"></p>
+    </section>
+
+    <section class="panel">
+      <h2>效果检测</h2>
+      <p class="desc">输入一个网址，查看它会使用哪套伪装配置（仅做规则计算，不访问该网站）。</p>
+      <div class="add-rule">
+        <input class="input" id="testUrl" placeholder="https://www.example.com/path" />
+        <button class="btn" id="runTest">检测</button>
+      </div>
+      <div class="test-out" id="testOut"></div>
+    </section>
+
+    <section class="panel">
+      <h2>备份与迁移</h2>
+      <p class="desc">配置仅保存在本机浏览器中，不会上传到任何服务器。</p>
+      <div class="io-actions">
+        <button class="btn" id="exportBtn">导出 JSON</button>
+        <button class="btn" id="importBtn">导入 JSON</button>
+        <button class="btn danger" id="resetBtn">恢复默认</button>
+      </div>
+      <textarea class="input io-area" id="ioArea" spellcheck="false" placeholder="点击「导出 JSON」后配置会出现在这里；粘贴配置后点击「导入 JSON」。"></textarea>
+      <p class="err" id="ioMsg"></p>
+    </section>
+
+    <footer class="page-foot">
+      <span>时区覆盖 v1.2.0</span>
+      <span>原理：在页面主世界重写 Date / Intl / navigator 与 canvas 测量，不依赖调试协议，因此无调试横幅。</span>
+    </footer>
+  </div>
+
+  <script src="../shared/rules.js"></script>
+  <script src="../shared/zones.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
