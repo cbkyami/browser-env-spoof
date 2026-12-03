@@ -1,10 +1,14 @@
 // 在模拟的浏览器环境中验证 page/shim.js 的行为
-// 运行： node tests/test-shim.js   （可与 TZ 环境变量组合，验证不同系统时区）
+// 运行： node tests/test-shim.js [时区，如 Asia/Tokyo]
+// 运行： node .build/test-shim.js   （可与 TZ 环境变量组合，验证不同系统时区）
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
 const shimSrc = fs.readFileSync(path.join(__dirname, '..', 'page', 'shim.js'), 'utf8');
+
+// Windows/MSYS 会把带斜杠的 TZ 值吞掉，改用命令行参数：node test-shim.js Asia/Tokyo
+if (process.argv[2]) process.env.TZ = process.argv[2];
 
 // 加载补丁前的原生基线（用于验证"未启用时"和"关闭后"完全等价于原生）
 const baseline = {
@@ -67,6 +71,9 @@ function send(config) {
     fn({ source: W, data: { __tzOverride: 1, cmd: config ? 'config' : 'clear', config: config || undefined } });
   }
 }
+
+console.log('系统时区: ' + Intl.DateTimeFormat().resolvedOptions().timeZone +
+  ' (offset ' + new Date(0).getTimezoneOffset() + ')');
 
 let pass = 0;
 let fail = 0;
