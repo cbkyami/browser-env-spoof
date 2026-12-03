@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "时区覆盖 · Timezone Override",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "浏览器环境伪装：时区、语言、中文字体探测、WebRTC 防泄露。不修改系统时间，不显示调试横幅。",
   "minimum_chrome_version": "111",
   "permissions": [
