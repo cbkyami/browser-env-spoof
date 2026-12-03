@@ -1,0 +1,6 @@
+# 测试产物
+tests/shot-*.png
+*.zip
+node_modules/
+.DS_Store
+Thumbs.db
