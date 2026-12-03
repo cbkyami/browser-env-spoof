@@ -181,6 +181,24 @@ pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o))
 
 ---
 
+## 性能开销
+
+补丁注入耗时 **约 0.85 ms**（脚本解析 + 初始化），常驻内存 **约 38 KB**。单次调用成本（Node V8 实测，单位：纳秒）：
+
+| 操作 | 原生 | 启用时区后 | 说明 |
+| --- | --- | --- | --- |
+| `Date.now()` / `getTime()` | 48 ns | 190 ns | 仅 Proxy 构造开销 |
+| `getHours()`（同一毫秒内） | 81 ns | **208 ns** | 按时间戳记忆，命中即返回 |
+| `getHours()`（跨毫秒） | 81 ns | 4.9 µs | 需一次 `Intl.formatToParts` |
+| `toLocaleString()` | 1.1 µs | **2.9 µs** | v1.2.1 起缓存 formatter |
+| `String(date)` | 0.9 µs | 7.6 µs | 一次 `formatToParts` + 一次时区名 |
+
+换算：60fps 动画每帧读一次 `getHours` 约 0.3 ms/秒（单核 0.03%）；渲染 1000 行表格、每行一次 `toLocaleString()` 约 2.9 ms。
+
+`toLocaleString` 在 v1.2.0 及之前是 47 µs（每次调用都会重建 `Intl.DateTimeFormat`），v1.2.1 改为按「语言 + options」缓存实例后降到 2.9 µs。
+
+---
+
 ## 与基于调试协议的方案对比
 
 | | 本扩展 | CDP / debugger 方案 |
@@ -202,7 +220,8 @@ pc.createDataChannel('t'); pc.createOffer().then(o => pc.setLocalDescription(o))
 4. **浏览器内部页面无法注入**：`chrome://`、扩展页、应用商店等。
 5. **`Accept-Language` 改写作用于请求层**，排除列表中的域名会被跳过；但 IP 形式的排除项（如 `127.0.0.1`）无法表达为 DNR 的域名条件，这些站点的请求头仍会被改写。
 6. **WebRTC 的浏览器策略是全局的**：`chrome.privacy` 只能设置浏览器级开关，无法按站点区分；只有「完全禁用 WebRTC」里的页面级移除遵守排除列表。若需要某个站点保留 WebRTC 通话，选「关闭」而不是「完全禁用」。
-7. **不修改系统时间**：命令行、其他浏览器、其他应用都不受影响——这正是本扩展的设计目标。
+7. **`getHours()` 等读取类方法在跨毫秒调用时约 4.9 µs**（原生 81 ns）。绝大多数页面无感；若有页面在紧循环里大量读取时间字段，可等待后续的偏移量缓存优化。
+8. **不修改系统时间**：命令行、其他浏览器、其他应用都不受影响——这正是本扩展的设计目标。
 
 ---
 
@@ -227,4 +246,7 @@ shared/ui.css          公共样式
 popup/                 工具栏弹窗
 options/               设置页
 icons/                 图标（16/32/48/128）
+tests/test-shim.js     单元测试：82 项断言，可指定系统时区
+tests/test-tolocale.js 等价性测试：607 项，验证 toLocale* 与原生逐字节一致
+tests/e2e.js           端到端：71 项，真实 Chrome + CDP 加载扩展
 ```
